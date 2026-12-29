@@ -20,7 +20,8 @@ button:hover{background:#ffffff1f}
 </style></head><body>
 
 <style>
-#stage,#stage>*{position:absolute;inset:0;width:100%;height:100%}
+#stage,#stage>*,#esc>*{position:absolute;inset:0;width:100%;height:100%}
+#stage>#esc{inset:auto;left:0;height:max(100%,62.43vw);top:calc((100% - max(100%,62.43vw))*var(--an,.36))}
 #stage{overflow:hidden;--s1:#8fc5dc;--s2:#f6e3c0;--wall:#c98f6b;--wall2:#a96f52;--wood:#6e3f2e;--wood2:#4f2a22;--lamp:#ffe2a0;--glow:0}
 #stage[data-luz=tarde]{--s1:#e07a5f;--s2:#ffd08a;--wall:#b56f55;--wall2:#8d4c42;--glow:.45}
 #stage[data-luz=noche]{--s1:#16243f;--s2:#3c5575;--wall:#5a3f49;--wall2:#432e3a;--wood:#4a2c2b;--wood2:#331d20;--glow:.9}
@@ -39,12 +40,12 @@ button:hover{background:#ffffff1f}
 [data-st=saluda] #head{transform:rotate(-3deg)}
 .arm{display:none}
 [data-st=estudia] .a1,[data-st=mira] .a1,[data-st=regana] .a4,[data-st=descansa] .a2,[data-st=saluda] .a3,[data-st=celebra] .a3{display:block}
-#stage>#front{inset:auto;left:var(--px,66%);bottom:var(--py,-4%);height:var(--ps,88%);width:auto;aspect-ratio:1;transform:translateX(-50%);pointer-events:none}
+#esc>#front{inset:auto;left:var(--px,66%);bottom:var(--py,-4%);height:var(--ps,88%);width:auto;aspect-ratio:1;transform:translateX(-50%);pointer-events:none}
 #front img{width:100%;height:100%;object-fit:contain;object-position:bottom;display:block;scale:var(--fl,1) 1;transform:translate(var(--ox,0%),var(--oy,0%)) scale(var(--os,1));transform-origin:40% 95%;filter:drop-shadow(0 8px 6px #1c0b0e99)}
 #stage[data-st=celebra] #front,#stage[data-st=celebra] #who{animation:hop .5s ease-out 3}
 @keyframes hop{50%{transform:translate(-50%,-2.5%)}}
-#stage>#desk{inset:auto 0 0 0;height:14%}
-#stage>#desk{pointer-events:none}#stage>#desk.full{inset:0;height:100%}#desk.full img{object-position:center;transform-origin:50% 54%;transform:translate(var(--mx),var(--my)) scale(var(--ms))}
+#esc>#desk{inset:auto 0 0 0;height:14%}
+#esc>#desk{pointer-events:none}#esc>#desk.full{inset:0;height:100%}#desk.full img{object-position:center;transform-origin:50% 54%;transform:translate(var(--mx),var(--my)) scale(var(--ms))}
 #bg img{transform-origin:var(--bx) var(--by);transform:scale(var(--z));filter:blur(var(--bl))}
 #desk svg,#desk img{width:100%;height:100%;display:block;object-fit:cover;object-position:top}
 #tint{pointer-events:none;mix-blend-mode:multiply;background:#fff}
@@ -56,9 +57,10 @@ button:hover{background:#ffffff1f}
 #say.on{opacity:1;transform:none}
 </style>
 <main id="stage" data-luz="tarde" data-st="saluda">
- <div id="bg"></div><canvas id="rain"></canvas>
+ <div id="esc"><div id="bg"></div>
  <div id="seat"><button id="who" aria-label="Tocar a tu compañero"></button></div>
- <div id="desk"></div><div id="front"></div><div id="tint"></div><div id="shade"></div>
+ <div id="desk"></div><div id="front"></div></div>
+ <canvas id="rain"></canvas><div id="tint"></div><div id="shade"></div>
 </main>
 <div id="say" role="status"></div>
 
@@ -89,7 +91,7 @@ nav,#dock,#tasks,#add{transition:opacity .6s}
 body[data-mode=ambient] #big{font-size:clamp(56px,7vw,96px)}
 body[data-mode=ambient] #mid{align-self:end;margin-bottom:22px}
 @media(max-width:760px),(orientation:portrait){
- #who,#stage>#front{left:50%;height:58%;bottom:calc(var(--py,-4%) + 4%)}#mid{align-self:start;width:100%;margin-top:14px}
+ #who,#esc>#front{left:50%;height:58%;bottom:calc(var(--py,-4%) + 4%)}#mid{align-self:start;width:100%;margin-top:14px}
  #shade{background:linear-gradient(180deg,#1c0b0ee0,#1c0b0e80 48%,#1c0b0e00 66%),linear-gradient(0deg,#1c0b0ecc,#1c0b0e00 26%)}
  #tasks{max-height:92px}#say{top:auto;bottom:47%;right:16px;max-width:62%}
  nav button,#dock button,#dock a{padding:0 11px}body[data-mode=ambient] #mid{align-self:start}}
@@ -224,7 +226,7 @@ const CTRL=[['Personaje'],['ps','Tamaño',50,130,1],['px','Lados',10,90,.5],['py
 let full=false;
 const ak=b=>'ajuste-'+(S.v==='k'?'':S.v+'-')+b;
 const fitOf=b=>({flip:0,ox:0,oy:0,os:1,...(full&&url('bg-'+b)?FULL[b]:full?{...PLAIN,...FULL.cuarto,z:1,bl:0}:PLAIN),...(cap[ak(b)]||{})});
-function place(){const f=fitOf(cur().bg),P={px:'%',py:'%',ps:'%',cut:'%',mx:'%',my:'%',ms:'',z:'',bx:'%',by:'%',bl:'px',ox:'%',os:''};for(const k in P)stage.style.setProperty('--'+k,Number(f[k])+P[k]);stage.style.setProperty('--oy',-f.oy+'%');stage.style.setProperty('--fl',f.flip?-1:1);$('desk').hidden=!f.ver;$('desk').classList.toggle('full',full)}
+function place(){const f=fitOf(cur().bg),P={px:'%',py:'%',ps:'%',cut:'%',mx:'%',my:'%',ms:'',z:'',bx:'%',by:'%',bl:'px',ox:'%',os:''};for(const k in P)stage.style.setProperty('--'+k,Number(f[k])+P[k]);stage.style.setProperty('--oy',-f.oy+'%');stage.style.setProperty('--an',full?(cur().bg==='cafe'?.58:.43):1);stage.style.setProperty('--fl',f.flip?-1:1);$('desk').hidden=!f.ver;$('desk').classList.toggle('full',full)}
 let mesaU;function measure(){const u=url('mesa');if(u===mesaU)return;mesaU=u;if(!u){full=false;return}const i=new Image;i.onload=()=>{if(u!==mesaU)return;full=i.naturalWidth/i.naturalHeight<3;place()};i.src=u}
 const put=(el,key,html)=>{if(shown[el.id]===key)return;shown[el.id]=key;el.innerHTML=html};
 const pic=u=>`<img alt="" src="${esc(u)}">`;
