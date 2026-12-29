@@ -40,7 +40,7 @@ button:hover{background:#ffffff1f}
 .arm{display:none}
 [data-st=estudia] .a1,[data-st=mira] .a1,[data-st=regana] .a4,[data-st=descansa] .a2,[data-st=saluda] .a3,[data-st=celebra] .a3{display:block}
 #stage>#front{inset:auto;left:var(--px,66%);bottom:var(--py,-4%);height:var(--ps,88%);width:auto;aspect-ratio:1;transform:translateX(-50%);pointer-events:none}
-#front img{width:100%;height:100%;object-fit:contain;object-position:bottom;display:block;scale:var(--fl,1) 1;filter:drop-shadow(0 8px 6px #1c0b0e99)}
+#front img{width:100%;height:100%;object-fit:contain;object-position:bottom;display:block;scale:var(--fl,1) 1;transform:translate(var(--ox,0%),var(--oy,0%)) scale(var(--os,1));transform-origin:40% 95%;filter:drop-shadow(0 8px 6px #1c0b0e99)}
 #stage[data-st=celebra] #front,#stage[data-st=celebra] #who{animation:hop .5s ease-out 3}
 @keyframes hop{50%{transform:translate(-50%,-2.5%)}}
 #stage>#desk{inset:auto 0 0 0;height:14%}
@@ -196,11 +196,11 @@ let shown={};
 // ---- composición de cada fondo (en % de la pantalla)
 const FULL={cuarto:{px:66,py:7,ps:88,mx:8,my:23,ms:1.15,ver:1,cut:0,z:1.5,bx:78,by:6,bl:2},biblioteca:{px:66,py:7,ps:88,mx:8,my:23,ms:1.15,ver:1,cut:0,z:1.55,bx:62,by:4,bl:2},cafe:{px:51,py:8.5,ps:78,mx:0,my:24.7,ms:1,ver:0,cut:21.5,z:1,bx:50,by:50,bl:0}};
 const PLAIN={px:66,py:-4,ps:88,mx:0,my:0,ms:1,ver:1,cut:0,z:1,bx:50,by:50,bl:0};
-const CTRL=[['Personaje'],['ps','Tamaño',50,130,1],['px','Lados',10,90,.5],['py','Altura',-30,40,.5],['cut','Recorte',0,50,.5],['flip','Voltear'],['Mesa'],['ver','Mostrar'],['ms','Tamaño',.6,2,.01],['mx','Lados',-40,40,.5],['my','Altura',-20,50,.5],['Fondo'],['z','Zoom',1,2.5,.01],['bx','Lados',0,100,1],['by','Altura',0,100,1],['bl','Desenfoque',0,8,.5]];
+const CTRL=[['Personaje'],['ps','Tamaño',50,130,1],['px','Lados',10,90,.5],['py','Altura',-30,40,.5],['cut','Recorte',0,50,.5],['flip','Voltear'],['Objeto al frente'],['os','Tamaño',.5,1.6,.01],['ox','Lados',-40,40,.5],['oy','Altura',-20,30,.5],['Mesa'],['ver','Mostrar'],['ms','Tamaño',.6,2,.01],['mx','Lados',-40,40,.5],['my','Altura',-20,50,.5],['Fondo'],['z','Zoom',1,2.5,.01],['bx','Lados',0,100,1],['by','Altura',0,100,1],['bl','Desenfoque',0,8,.5]];
 let full=false;
 const ak=b=>'ajuste-'+(S.v==='k'?'':S.v+'-')+b;
-const fitOf=b=>({flip:0,...(full&&url('bg-'+b)?FULL[b]:full?{...PLAIN,...FULL.cuarto,z:1,bl:0}:PLAIN),...(cap[ak(b)]||{})});
-function place(){const f=fitOf(cur().bg),P={px:'%',py:'%',ps:'%',cut:'%',mx:'%',my:'%',ms:'',z:'',bx:'%',by:'%',bl:'px'};for(const k in P)stage.style.setProperty('--'+k,Number(f[k])+P[k]);stage.style.setProperty('--fl',f.flip?-1:1);$('desk').hidden=!f.ver;$('desk').classList.toggle('full',full)}
+const fitOf=b=>({flip:0,ox:0,oy:0,os:1,...(full&&url('bg-'+b)?FULL[b]:full?{...PLAIN,...FULL.cuarto,z:1,bl:0}:PLAIN),...(cap[ak(b)]||{})});
+function place(){const f=fitOf(cur().bg),P={px:'%',py:'%',ps:'%',cut:'%',mx:'%',my:'%',ms:'',z:'',bx:'%',by:'%',bl:'px',ox:'%',os:''};for(const k in P)stage.style.setProperty('--'+k,Number(f[k])+P[k]);stage.style.setProperty('--oy',-f.oy+'%');stage.style.setProperty('--fl',f.flip?-1:1);$('desk').hidden=!f.ver;$('desk').classList.toggle('full',full)}
 let mesaU;function measure(){const u=url('mesa');if(u===mesaU)return;mesaU=u;if(!u){full=false;return}const i=new Image;i.onload=()=>{if(u!==mesaU)return;full=i.naturalWidth/i.naturalHeight<3;place()};i.src=u}
 const put=(el,key,html)=>{if(shown[el.id]===key)return;shown[el.id]=key;el.innerHTML=html};
 const pic=u=>`<img alt="" src="${esc(u)}">`;
@@ -294,7 +294,7 @@ async function localStart(){
 // ---- contraseña: abre la llave de las imágenes
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const open1=async(key,buf)=>crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
-const bin=async f=>{const r=await fetch('a/'+f);if(!r.ok)throw Error('red');return r.arrayBuffer()};
+const bin=async f=>{const r=await fetch('a/'+f,f==='m.bin'?{cache:'no-store'}:{});if(!r.ok)throw Error('red');return r.arrayBuffer()};
 async function unlock(pass){const j=await(await fetch('clave.json',{cache:'no-store'})).json();
  const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass.normalize('NFC')),'PBKDF2',false,['deriveKey']);
  const w=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.salt),iterations:j.iter,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
