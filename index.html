@@ -128,13 +128,17 @@ body[data-mode=ambient] #mid{align-self:end;margin-bottom:22px}
 #mbt{display:flex;justify-content:space-between;align-items:center;margin:12px 0 4px}#mbt button{width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%}#mbt svg{width:22px;height:22px;fill:currentColor}#mbt #mplay{width:56px;height:56px}#mbt button:disabled{opacity:.45}
 #mus label{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--dim)}#mvol{flex:1;height:36px;accent-color:var(--acc)}
 #mset{padding:0;min-height:40px;font-size:14px;text-decoration:underline;text-underline-offset:3px}#mset:hover{background:none}
-body.idle #mus{opacity:0;pointer-events:none}#mus{transition:opacity .6s}body.idle #bub{opacity:.8}
+#bub.fijo{width:auto;height:auto;display:flex;gap:14px;align-items:center;padding:10px 16px 10px 10px;border-radius:26px;background:var(--panel);box-shadow:0 8px 26px #0007}
+#bub.fijo #bb{flex:none;box-shadow:none;width:80px;height:80px}#bub.fijo #bb.on{box-shadow:0 0 0 2px var(--acc)}
+#bub.fijo #mus{position:static;width:208px;padding:0;background:none;box-shadow:none}#bub.fijo #mbt{margin:4px 0 0 -10px}#bub.fijo #mbt button{width:44px;height:44px}
+#mext{margin-top:4px}
+body.idle #bub:not(.fijo) #mus{opacity:0;pointer-events:none}#mus{transition:opacity .6s}body.idle #bub{opacity:.82}
 </style>
 <div id="bub"><button id="bb" aria-label="Música" aria-expanded="false" aria-controls="mus"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4.5 20 2v13.6a3.3 3.3 0 1 1-2-3V7L11 8.6v9.6a3.3 3.3 0 1 1-2-3z"/></svg><img id="mart" alt="" hidden></button>
 <div id="mus" hidden><div id="mcon"><p id="mno">Conecta Spotify y la música sigue el ritmo del timer.</p><button id="spot" class="main">Conectar Spotify</button></div>
 <div id="mctl" hidden><a id="mlink" target="_blank" rel="noopener" href="https://open.spotify.com"><b id="mt"></b><small id="ma"></small></a>
-<div id="mbt"><button id="mprev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M5 5h2.4v14H5zM20 5v14L8.6 12z"/></svg></button><button id="mplay" class="main" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path id="mic" d="M7 4.5v15L20 12z"/></svg></button><button id="mnext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M16.6 5H19v14h-2.4zM4 5l11.4 7L4 19z"/></svg></button></div>
-<label>Volumen<input id="mvol" type="range" min="0" max="100"></label><button id="mset">Elegir playlists</button></div></div></div>
+<div id="mbt"><button id="mprev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M5 5h2.4v14H5zM20 5v14L8.6 12z"/></svg></button><button id="mplay" class="main" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path id="mic" d="M7 4.5v15L20 12z"/></svg></button><button id="mnext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M16.6 5H19v14h-2.4zM4 5l11.4 7L4 19z"/></svg></button><button id="mmas" aria-label="Volumen y playlists" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg></button></div>
+<div id="mext" hidden><label>Volumen<input id="mvol" type="range" min="0" max="100"></label><button id="mset">Elegir playlists</button></div></div></div></div>
 
 
 <style>
@@ -330,28 +334,29 @@ $('gf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('bu
  try{await enter(key)}catch{b.disabled=false;$('gm').textContent='No cargaron las imágenes, intenta de nuevo.'}};
 (async()=>{let k;try{k=await kv('get','llave')}catch{}if(!k)return;$('gm').textContent='Abriendo…';try{await enter(k)}catch(x){$('gm').textContent=x?.name==='OperationError'?'Escribe la contraseña otra vez.':'No cargaron las imágenes. Revisa tu conexión y recarga.'}})();
 
+let tk=null;try{tk=JSON.parse(localStorage.getItem('sp1'))}catch{}
 // ---- burbuja de música: tocar abre, arrastrar la cambia de lado
-const bub=$('bub'),setB=()=>{const y=Math.min(innerHeight-92,Math.max(76,(S.by??.56)*innerHeight));bub.style.setProperty('--y',y+'px');bub.classList.toggle('izq',!!S.bl);bub.classList.toggle('bajo',y>innerHeight/2)};
-const openB=o=>{$('mus').hidden=!o;$('bb').setAttribute('aria-expanded',o)};let dg=null,moved=false;
+const bub=$('bub'),setB=()=>{const f=!!tk&&S.mini!==false;bub.classList.toggle('fijo',f);if(tk)$('mus').hidden=!f;$('bb').setAttribute('aria-label',f?'Achicar reproductor':'Música');const y=Math.min(innerHeight-bub.offsetHeight-16,Math.max(76,(S.by??(f?.76:.56))*innerHeight));bub.style.setProperty('--y',y+'px');bub.classList.toggle('izq',!!S.bl);bub.classList.toggle('bajo',y>innerHeight/2)};
+const tapB=()=>{if(tk){S.mini=S.mini===false;save();setB()}else openB($('mus').hidden)};const openB=o=>{if(tk)return;$('mus').hidden=!o;$('bb').setAttribute('aria-expanded',o)};let dg=null,moved=false;
 $('bb').onpointerdown=e=>{dg={x:e.clientX,y:e.clientY,r:bub.getBoundingClientRect()};moved=false;$('bb').setPointerCapture(e.pointerId)};
 $('bb').onpointermove=e=>{if(!dg)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!moved&&Math.hypot(dx,dy)<9)return;moved=true;dg.lx=e.clientX;dg.ly=e.clientY;openB(false);bub.style.translate=`${dx}px ${dy}px`};
-$('bb').onpointerup=$('bb').onpointercancel=e=>{if(dg&&moved){S.bl=dg.lx<innerWidth/2;S.by=(dg.r.top+dg.ly-dg.y)/innerHeight;save()}else if(dg&&e.type==='pointerup')openB($('mus').hidden);dg=null;bub.style.translate='';setB()};
-$('bb').ondragstart=$('bb').onmousedown=e=>e.preventDefault();$('bb').onclick=e=>{if(!e.detail)openB($('mus').hidden)};
-addEventListener('pointerdown',e=>{if(!bub.contains(e.target))openB(false)});addEventListener('keydown',e=>{if(e.key==='Escape')openB(false)});addEventListener('resize',setB);setB();
+$('bb').onpointerup=$('bb').onpointercancel=e=>{if(dg&&moved){S.bl=dg.lx<innerWidth/2;S.by=(dg.r.top+dg.ly-dg.y)/innerHeight;save()}else if(dg&&e.type==='pointerup')tapB();dg=null;bub.style.translate='';setB()};
+$('bb').ondragstart=$('bb').onmousedown=e=>e.preventDefault();$('bb').onclick=e=>{if(!e.detail)tapB()};$('mmas').onclick=()=>{const o=$('mext').hidden;$('mext').hidden=!o;$('mmas').setAttribute('aria-expanded',o);setB()};
+addEventListener('pointerdown',e=>{if(!bub.contains(e.target))openB(false)});addEventListener('keydown',e=>{if(e.key==='Escape')openB(false)});addEventListener('resize',setB);
 
 // ---- Spotify
 let CID='';const BACK=location.origin+location.pathname.replace(/index\.html$/,'');
-let tk=null;try{tk=JSON.parse(localStorage.getItem('sp1'))}catch{}
 const keep=t=>{tk=t;try{t?localStorage.setItem('sp1',JSON.stringify(t)):localStorage.removeItem('sp1')}catch{}};
 const rnd=n=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
 const askToken=async p=>{const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:CID,...p})}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'red'),{bad:j.error==='invalid_grant'});keep({a:j.access_token,r:j.refresh_token||tk?.r,x:Date.now()+(j.expires_in-90)*1e3})};
 let busy=null;
 const token=async()=>{if(!tk)throw Error('sin conexión');if(Date.now()<tk.x)return tk.a;busy??=askToken({grant_type:'refresh_token',refresh_token:tk.r}).finally(()=>busy=null);try{await busy}catch(e){if(e.bad){MU.off();MU.msg='Spotify pide que conectes de nuevo.';MU.ui()}throw e}return tk.a};
 const uri=u=>{const m=/open\.spotify\.com\/(?:intl-[\w-]+\/)?(playlist|album|artist)\/(\w+)/.exec(u||'');return m&&`spotify:${m[1]}:${m[2]}`};
+setB();
 Object.assign(MU,{
  async login(){const v=rnd(64),st=rnd(16),h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));sessionStorage.setItem('spv',JSON.stringify({v,st}));
   location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:CID,response_type:'code',redirect_uri:BACK,state:st,code_challenge_method:'S256',code_challenge:btoa(String.fromCharCode(...new Uint8Array(h))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),scope:'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state'})},
- off(){MU.p?.disconnect();MU.p=MU.dev=MU.st=null;MU.msg='';keep(null);MU.ui()},
+ off(){$('mus').hidden=true;MU.p?.disconnect();MU.p=MU.dev=MU.st=null;MU.msg='';keep(null);MU.ui()},
  gesture(){MU.p?.activateElement?.()},
  vol(){MU.p?.setVolume((S.vol??50)/100*(MU.low?.35:1)).catch(()=>{})},
  duck(){if(!MU.p)return;MU.low=true;MU.vol();clearTimeout(MU.dt);MU.dt=setTimeout(()=>{MU.low=false;MU.vol()},2600)},
@@ -364,7 +369,7 @@ Object.assign(MU,{
   const u=uri(f?S.spot:S.brk||S.spot);
   if(u&&u!==MU.ctx)MU.play(u);else if(!on&&S.t.end){if(MU.st)MU.p.resume().catch(()=>{});else if(u)MU.play(u)}
   MU.held=false},
- ui(){const t=MU.st?.track_window?.current_track;$('mctl').hidden=!tk;$('mcon').hidden=!!tk;if(!tk&&MU.msg)$('mno').textContent=MU.msg;const on=!!MU.st&&!MU.st.paused;$('bb').classList.toggle('on',on);$('scon').hidden=!!tk;$('sdis').hidden=!tk;
+ ui(){setB();const t=MU.st?.track_window?.current_track;$('mctl').hidden=!tk;$('mcon').hidden=!!tk;if(!tk&&MU.msg)$('mno').textContent=MU.msg;const on=!!MU.st&&!MU.st.paused;$('bb').classList.toggle('on',on);$('scon').hidden=!!tk;$('sdis').hidden=!tk;
   $('sst').textContent=MU.msg||(tk?(MU.dev?'Conectado. La música suena desde aquí.':'Conectando con Spotify…'):'Conecta tu cuenta Premium para que la música suene desde aquí.');
   $('mt').textContent=t?.name||'Spotify';$('ma').textContent=MU.msg||(t?t.artists.map(a=>a.name).join(', '):MU.dev?'Lista para sonar':'Conectando…');
   const im=t?.album?.images?.[0]?.url;$('mart').hidden=!im;if(im&&$('mart').src!==im)$('mart').src=im;
