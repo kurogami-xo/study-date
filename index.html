@@ -239,10 +239,10 @@ function scene(){const c=cur(),st=tmp||base();R.dataset.v=S.v;B.dataset.mode=S.m
  }
 (function blink(){setTimeout(()=>{$('who').classList.add('shut');setTimeout(()=>{$('who').classList.remove('shut');blink()},140)},2800+Math.random()*3800)})();
 const pre={},preload=()=>{for(const k in cap){const u=url(k);if(u&&!pre[u])(pre[u]=new Image).src=u}};
-const phrases=(v,s)=>{const f=cap['frases-'+v]?.[s];return f?.length?f:LINES[v][s]};
+const phrases=(v,s)=>{const f=cap['frases-'+v]?.[s];return f?.length?f:LINES[v][s]||LINES[v].mira};
 let last='';
 function say(s){const a=phrases(S.v,s),o=a.filter(x=>x!==last);last=(o.length?o:a)[Math.floor(Math.random()*(o.length||a.length))];$('say').textContent=last;$('say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('say').classList.remove('on'),5500)}
-function flash(s,ms=5000){tmp=s;scene();say(s);clearTimeout(tmpT);tmpT=setTimeout(()=>{tmp=null;scene()},ms)}
+function flash(s,ms=5000,l=s){tmp=s;scene();say(l);clearTimeout(tmpT);tmpT=setTimeout(()=>{tmp=null;scene()},ms)}
 function react(){tmp=null;clearTimeout(tmpT);scene();say(base())}
 
 // ---- timer
@@ -273,7 +273,7 @@ $('fr').onclick=()=>{const b=ak(cur().bg);delete cap[b];place();fitUI();fitSave(
 $('bfit').onclick=()=>{if($('fit').open)return $('fit').close();fitUI();$('fit').show()};$('fx2').onclick=()=>$('fit').close();
 document.querySelectorAll('nav [data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));
 $('start').onclick=()=>{mode('focus');if(!S.t.end)toggle()};$('go').onclick=toggle;$('skip').onclick=()=>{audio();next(false)};$('reset').onclick=()=>{S.t.left=S.t.end=null;wake(false);save();react();tick()};
-$('who').onclick=()=>{audio();flash('mira')};
+let pk=0,pt=0;$('who').onclick=()=>{audio();const n=Date.now();pk=n-pt<4000?pk+1:1;pt=n;if(pk<4)flash('mira');else if(pk<7)flash('regana',5000,'poke2');else{pk=0;flash('celebra',5000,'poke3')}};
 const cyc=(o,k)=>{const a=Object.keys(o);return a[(a.indexOf(k)+1)%a.length]};
 $('bver').onclick=()=>{S.v=cyc(VER,S.v);$('fit').close();save();react()};$('bropa').onclick=()=>{const hay=r=>!r||r==='gym'||Object.keys(cap).some(k=>k.startsWith(`${S.v}-${r}-`)&&url(k));let r=S.ropa||'';do r=cyc(ROPA,r);while(!hay(r));S.ropa=r;save();scene()};$('bbg').onclick=()=>{cur().bg=cyc(BG,cur().bg);save();scene();if($('fit').open)fitUI()};$('bluz').onclick=()=>{cur().luz=cyc(LUZ,cur().luz);save();scene()};
 $('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():R.requestFullscreen?.())?.catch?.(()=>{})};
@@ -295,7 +295,7 @@ const slot=(k,n,sub,tx)=>`<div class="slot"><div class="th" data-th="${k}"></div
 function thumbs(){document.querySelectorAll('[data-th]').forEach(e=>{const u=url(e.dataset.th);e.style.backgroundImage=u?`url("${encodeURI(u)}")`:''});document.querySelectorAll('[data-rm]').forEach(e=>e.hidden=!cap[e.dataset.rm]||cap[e.dataset.rm].url===BASE[e.dataset.rm])}
 let fitO='';function panel(){const os=OUT[S.v];if(!os?.[fitO])fitO='';const pr=S.v+(fitO?'-'+fitO:'');$('sh').textContent='Sprites: '+VER[S.v];
  $('outs').innerHTML=os?[['','Biblioteca'],...Object.entries(os).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<button data-o="${k}" aria-pressed="${k===fitO}">${n}</button>`).join('')+`<p style="width:100%;margin:6px 0 12px">${fitO?os[fitO][1]:GYM}</p>`:'';
- $('slots').innerHTML=Object.entries(ST).map(([s,[n,d]])=>slot(pr+'-'+s,n,d,fitO?'':s)+(s==='estudia'?slot(pr+'-parpadeo','Parpadeo','Estudia con los ojos cerrados'):'')).join('')+slot(pr+'-frente','Objeto al frente','Va encima de la mesa, como la tablet. Mismo lienzo que el sprite');$('slots2').innerHTML=Object.entries(BG).map(([k,n])=>slot('bg-'+k,n,'Fondo')).join('')+slot('mesa','Mesa','Primer plano');
+ $('slots').innerHTML=Object.entries(ST).map(([s,[n,d]])=>slot(pr+'-'+s,n,d,fitO?'':s)+(s==='estudia'?slot(pr+'-parpadeo','Parpadeo','Estudia con los ojos cerrados'):'')).join('')+(fitO?'':[['poke2','Si lo tocas mucho'],['poke3','Cuando se rinde']].map(([k,n])=>`<div class="slot" style="display:block"><b>${n}</b><textarea id="t-${pr}-${k}" rows="3" data-s="${k}" aria-label="Frases: ${n}" style="margin-top:8px"></textarea></div>`).join(''))+slot(pr+'-frente','Objeto al frente','Va encima de la mesa, como la tablet. Mismo lienzo que el sprite');$('slots2').innerHTML=Object.entries(BG).map(([k,n])=>slot('bg-'+k,n,'Fondo')).join('')+slot('mesa','Mesa','Primer plano');
  document.querySelectorAll('#slots textarea').forEach(t=>t.value=phrases(S.v,t.dataset.s).join('\n'));$('nf').value=S.min.focus;$('nb').value=S.min.break;$('nl').value=S.min.long;$('spoturl').value=S.spot;$('spotbrk').value=S.brk||'';$('spau').checked=!!S.spau;thumbs()}
 $('bcfg').onclick=()=>{tell('');panel();$('cfg').showModal()};$('x').onclick=()=>$('cfg').close();$('outs').onclick=e=>{const b=e.target.closest('[data-o]');if(b){fitO=b.dataset.o;panel()}};$('cfg').onclick=e=>{if(e.target===$('cfg'))$('cfg').close()};
 for(const [i,k] of [['nf','focus'],['nb','break'],['nl','long']])$(i).onchange=e=>{const n=Math.min(+e.target.max,Math.max(1,Math.round(+e.target.value)||S.min[k]));e.target.value=n;S.min={...S.min,[k]:n};if(!S.t.end&&S.t.phase===k)S.t.left=null;save();tick()};
@@ -323,7 +323,7 @@ async function unlock(pass){const j=await(await fetch('clave.json',{cache:'no-st
  const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass.normalize('NFC')),'PBKDF2',false,['deriveKey']);
  const w=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(j.salt),iterations:j.iter,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
  return crypto.subtle.importKey('raw',await open1(w,b64(j.key).buffer),'AES-GCM',false,['decrypt'])}
-async function enter(key){const man=JSON.parse(new TextDecoder().decode(await open1(key,await bin('m.bin')))),cid=man._cid;delete man._cid;const ks=Object.keys(man);let n=0;
+async function enter(key){const man=JSON.parse(new TextDecoder().decode(await open1(key,await bin('m.bin')))),cid=man._cid;delete man._cid;Object.assign(LINES,man._frases);delete man._frases;const ks=Object.keys(man);let n=0;
  await Promise.all(ks.map(async k=>{BASE[k]=URL.createObjectURL(new Blob([await open1(key,await bin(man[k]))],{type:'image/webp'}));$('gm').textContent=`Preparando la escena, ${++n} de ${ks.length}`}));
  for(const k of ks)cap[k]={url:BASE[k]};
  try{await localStart()}catch{}
