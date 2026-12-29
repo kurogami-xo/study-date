@@ -72,6 +72,7 @@ nav button[aria-pressed=true]{background:var(--ink);color:#2b1518;font-weight:60
 nav span{flex:1}
 #mid{align-self:center;width:min(470px,46vw)}
 h1{font:700 clamp(20px,2.4vw,30px)/1.15 "Josefin Sans",sans-serif;margin:0 0 4px}
+#top{display:flex;gap:18px;align-items:baseline;justify-content:space-between}#top h1{overflow-wrap:anywhere}#now{flex:none;font:700 clamp(20px,2.4vw,30px)/1.15 "Josefin Sans",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 2px 14px #0008}
 #big{font:700 clamp(84px,14vw,190px)/.95 "Josefin Sans",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:10px 0 0 -4px;text-shadow:0 2px 24px #0006}
 #bar{height:4px;border-radius:2px;background:var(--line);margin:4px 0 18px}#bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -106,7 +107,7 @@ body[data-mode=ambient] #mid{align-self:end;margin-bottom:22px}
 <div id="gate"><form id="gf"><h1>Study date</h1><label for="gp">Contraseña</label><input id="gp" type="password" autocomplete="current-password" required><button class="main">Entrar</button><p id="gm" role="status"></p></form></div>
 <div id="ui">
  <nav><button data-mode="home">Home</button><button data-mode="focus">Focus</button><button data-mode="ambient">Ambient</button><span></span><button id="full">Pantalla completa</button></nav>
- <section id="mid"><h1 id="hi"></h1><div id="big" role="timer"></div>
+ <section id="mid"><div id="top"><h1 id="hi"></h1><b id="now" hidden></b></div><div id="big" role="timer"></div>
   <div id="fx"><div id="bar"><i></i></div>
    <div class="row"><button class="main" id="go">Empezar</button><button id="skip">Saltar</button><button id="reset">Reiniciar</button></div>
    <div id="tally"></div></div>
@@ -259,7 +260,7 @@ function toggle(){audio();MU.gesture();const t=S.t,fresh=!t.end&&t.left==null;if
 const f2=n=>String(n).padStart(2,'0');
 const NAME={focus:'Estudiando juntos',break:'Break',long:'Break largo'};
 function tick(){const t=S.t;if(t.end&&t.end<=Date.now())return next(true);
- const d=new Date,h=d.getHours();
+ const d=new Date,h=d.getHours();$('now').hidden=S.mode!=='focus';$('now').textContent=(h===1?'Es la ':'Son las ')+h+':'+f2(d.getMinutes());
  if(S.mode==='focus'){const s=Math.ceil(left()/1000);$('big').textContent=f2(Math.floor(s/60))+':'+f2(s%60);document.title=t.end?$('big').textContent+' · Study date':'Study date';$('bar').firstChild.style.width=100*(1-left()/total())+'%';
   $('hi').textContent=t.phase==='focus'?(S.tasks.find(x=>!x.d)?.t||NAME.focus):NAME[t.phase];$('go').textContent=t.end?'Pausar':t.left!=null?'Seguir':'Empezar'}
  else{$('big').textContent=h+':'+f2(d.getMinutes());$('hi').textContent=S.mode==='home'?(h<5?'Ya es tarde':h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'):t.end?`${NAME[t.phase]}, quedan ${Math.ceil(left()/6e4)} min`:'Sin prisa'}}
